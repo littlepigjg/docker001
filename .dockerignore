@@ -1,12 +1,71 @@
-server
+# Binaries
 *.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
 *.test
-*.prof
+
+# Output of go coverage
+*.out
+
+# Go workspace
+go.work
+go.work.sum
+
+# Dependency directories
+vendor/
+
+# IDE directories
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS directories
+.DS_Store
+Thumbs.db
+
+# Docker
+Dockerfile
+docker-compose*.yml
+
+# Documentation
+*.md
+!GOVERNANCE.md
+
+# Environment files
+.env
+.env.*
+*.env
+
+# Git
 .git
 .gitignore
-node_modules
-vendor
-dist
-doker.txt
-zhiling.txt
-验收.txt
+.gitattributes
+
+# Logs
+*.log
+logs/
+
+# Data directories
+data/
+tmp/
+temp/
+
+# Backup files
+*.bak
+*.backup
+*.old
+
+# Specific project files
+branch.sh
+commit.sh
+build_zhiling_docker.sh
+zhiling.Dockerfile
+*.txt
+
+# Memory and session files
+memory/
