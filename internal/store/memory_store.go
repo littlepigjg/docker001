@@ -30,13 +30,18 @@ func NewMemoryStore(maxTasks, maxLogs int) *MemoryStore {
 	}
 }
 
+// generateID creates a unique ID for tasks and logs (caller must hold lock).
+func (s *MemoryStore) generateIDLocked(prefix string) string {
+	id := fmt.Sprintf("%s-%d-%d", prefix, time.Now().UnixNano(), s.nextID)
+	s.nextID++
+	return id
+}
+
 // generateID creates a unique ID for tasks and logs.
 func (s *MemoryStore) generateID(prefix string) string {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	id := fmt.Sprintf("%s-%d-%d", prefix, time.Now().UnixNano(), s.nextID)
-	s.nextID++
-	return id
+	return s.generateIDLocked(prefix)
 }
 
 // CreateTask creates a new rename task.
@@ -45,7 +50,7 @@ func (s *MemoryStore) CreateTask(task *model.RenameTask) error {
 	defer s.mu.Unlock()
 
 	if task.ID == "" {
-		task.ID = s.generateID("task")
+		task.ID = s.generateIDLocked("task")
 	}
 
 	// Check capacity
@@ -75,9 +80,6 @@ func (s *MemoryStore) GetTask(id string) (*model.RenameTask, error) {
 
 // UpdateTask updates an existing task.
 func (s *MemoryStore) UpdateTask(task *model.RenameTask) error {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-
 	if _, exists := s.tasks[task.ID]; !exists {
 		return fmt.Errorf("任务不存在: %s", task.ID)
 	}
@@ -163,7 +165,7 @@ func (s *MemoryStore) AddLog(log *model.OperationLog) error {
 	defer s.mu.Unlock()
 
 	if log.ID == "" {
-		log.ID = s.generateID("log")
+		log.ID = s.generateIDLocked("log")
 	}
 
 	if log.ExecutedAt.IsZero() {
