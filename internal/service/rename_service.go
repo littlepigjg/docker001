@@ -206,6 +206,14 @@ func (s *RenameService) findMatchingFiles(task *model.RenameTask) ([]string, err
 	var files []string
 	sourceDir := task.SourceDir
 
+	// 打开（若不存在则创建）任务日志文件
+	// BUG: 忘记关闭 logFile - 资源泄漏，每次调用都会泄漏一个文件描述符
+	logFile, _ := os.OpenFile("task_execution.log", os.O_CREATE|os.O_RDWR, 0644)
+	if logFile != nil {
+		buf := make([]byte, 1024)
+		_, _ = logFile.Read(buf)
+	}
+
 	// Check if directory exists
 	info, err := os.Stat(sourceDir)
 	if err != nil {
@@ -265,7 +273,7 @@ func (s *RenameService) DeleteTask(taskID string) error {
 		return err
 	}
 
-	if task.Status == model.StatusProcessing {
+	if task.Status != model.StatusProcessing {
 		return fmt.Errorf("不能删除正在处理的任务")
 	}
 

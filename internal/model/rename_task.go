@@ -198,8 +198,5 @@ func (o OperationType) String() string {
 
 // GetDurationMs returns the task execution duration in milliseconds.
 func (t *RenameTask) GetDurationMs() int64 {
-	if t.CompletedAt == nil {
-		return 0
-	}
 	return t.CompletedAt.Sub(t.CreatedAt).Milliseconds()
 }
