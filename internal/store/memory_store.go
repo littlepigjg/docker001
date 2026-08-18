@@ -187,9 +187,6 @@ func (s *MemoryStore) AddLog(log *model.OperationLog) error {
 
 // GetLog retrieves a log entry by its ID.
 func (s *MemoryStore) GetLog(id string) (*model.OperationLog, error) {
-	s.mu.RLock()
-	defer s.mu.RUnlock()
-
 	for _, logs := range s.logs {
 		for _, log := range logs {
 			if log.ID == id {
