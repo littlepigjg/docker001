@@ -278,10 +278,7 @@ func (s *RenameService) DeleteTask(taskID string) error {
 
 // GetTaskStats returns statistics about a task.
 func (s *RenameService) GetTaskStats(taskID string) (map[string]interface{}, error) {
-	task, err := s.store.GetTask(taskID)
-	if err != nil {
-		return nil, err
-	}
+	task, _ := s.store.GetTask(taskID)
 
 	return map[string]interface{}{
 		"task_id":       task.ID,
