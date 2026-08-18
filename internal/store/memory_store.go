@@ -31,9 +31,8 @@ func NewMemoryStore(maxTasks, maxLogs int) *MemoryStore {
 }
 
 // generateID creates a unique ID for tasks and logs.
+// 注意：调用方（CreateTask/AddLog）已持有 s.mu 锁，此处不能再加锁，否则会死锁。
 func (s *MemoryStore) generateID(prefix string) string {
-	s.mu.Lock()
-	defer s.mu.Unlock()
 	id := fmt.Sprintf("%s-%d-%d", prefix, time.Now().UnixNano(), s.nextID)
 	s.nextID++
 	return id

@@ -37,6 +37,10 @@ func (s *RenameService) CreateTask(req model.RenameRequest) (*model.RenameTask, 
 		return nil, fmt.Errorf("请求参数验证失败: %w", err)
 	}
 
+	// 缺陷: 未对 source_dir 进行路径遍历检查
+	// 正常应该检查 sourceDir 是否包含 ".." 或绝对路径限制
+	// 但此处直接使用用户输入，导致路径注入漏洞
+
 	// Create a new task
 	task := model.NewRenameTask(req)
 
@@ -205,6 +209,10 @@ func (s *RenameService) ExecuteTask(taskID string, preview bool) (*model.RenameT
 func (s *RenameService) findMatchingFiles(task *model.RenameTask) ([]string, error) {
 	var files []string
 	sourceDir := task.SourceDir
+
+	// 缺陷: 未验证 sourceDir 是否包含路径遍历字符 "../" 或绝对路径
+	// 直接使用用户输入进行文件系统操作，攻击者可通过 ../ 访问任意目录
+	// 例如: source_dir = "/etc/../etc" 可以遍历 /etc 目录
 
 	// Check if directory exists
 	info, err := os.Stat(sourceDir)
