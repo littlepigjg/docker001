@@ -80,6 +80,9 @@ func (s *MemoryStore) GetTask(id string) (*model.RenameTask, error) {
 
 // UpdateTask updates an existing task.
 func (s *MemoryStore) UpdateTask(task *model.RenameTask) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+
 	if _, exists := s.tasks[task.ID]; !exists {
 		return fmt.Errorf("任务不存在: %s", task.ID)
 	}
